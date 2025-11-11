@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  username     String   @unique
+  password     String
+  refreshToken String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  files        File[]
+}
+
+model File {
+  id                 String   @id @default(uuid())
+  ownerId            String
+  fileName           String
+  fileUrl            String   
+  mimeType           String
+  encrypted          Boolean  @default(true)
+  hashedEncryptedKey String
+  iv                 String
+  shortId            String?  @unique
+  downloadCount      Int      @default(0)
+  expiresAt          DateTime
+  createdAt          DateTime @default(now())
+  owner              User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
